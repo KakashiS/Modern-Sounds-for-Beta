@@ -1,5 +1,6 @@
 package jockeyphilosopher.extended_sounds.mixin;
 
+import jockeyphilosopher.extended_sounds.Config;
 import jockeyphilosopher.extended_sounds.ExtendedSoundsLoop;
 import jockeyphilosopher.extended_sounds.FurnaceSoundLimiter;
 import net.minecraft.block.material.Material;
@@ -12,13 +13,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.Random;
-
 @Mixin(PlayerEntity.class)
 public abstract class PlayerEntitySwimSoundMixin {
-
-    @Unique
-    private final Random extended_sounds$random = new Random();
 
     @Unique
     private boolean extended_sounds$wasUnderwater = false;
@@ -29,12 +25,15 @@ public abstract class PlayerEntitySwimSoundMixin {
     @Inject(method = "tickMovement", at = @At("TAIL"))
     private void extended_sounds$underwaterAmbient(CallbackInfo ci) {
         Entity self = (Entity) (Object) this;
+        if (self.world == null) return;
         boolean isLocalPlayer = self instanceof ClientPlayerEntity;
 
         if (isLocalPlayer) {
             FurnaceSoundLimiter.setListener(self.x, self.y, self.z);
-
             ExtendedSoundsLoop.stopUnderwaterIfNotOwner(self);
+            if (!Config.config.environment.enableUnderwaterAmbient) {
+                ExtendedSoundsLoop.stopUnderwater();
+            }
         }
 
         if (((PlayerEntity) (Object) this).health <= 0) {
@@ -58,16 +57,16 @@ public abstract class PlayerEntitySwimSoundMixin {
         }
 
         if (nowUnderwater && !extended_sounds$wasUnderwater) {
-            if (jockeyphilosopher.extended_sounds.Config.config.environment.enableWaterEnterExit) {
-                float pitch = 0.9F + extended_sounds$random.nextFloat() * 0.2F;
+            if (Config.config.environment.enableWaterEnterExit) {
+                float pitch = 0.9F + self.world.random.nextFloat() * 0.2F;
                 self.world.playSound(self, "extended_sounds:entering_water", 0.4F, pitch);
             }
-            if (isLocalPlayer && jockeyphilosopher.extended_sounds.Config.config.environment.enableUnderwaterAmbient) {
+            if (isLocalPlayer && Config.config.environment.enableUnderwaterAmbient) {
                 ExtendedSoundsLoop.startUnderwater(self);
             }
         } else if (!nowUnderwater && extended_sounds$wasUnderwater) {
-            if (jockeyphilosopher.extended_sounds.Config.config.environment.enableWaterEnterExit) {
-                float pitch = 0.9F + extended_sounds$random.nextFloat() * 0.2F;
+            if (Config.config.environment.enableWaterEnterExit) {
+                float pitch = 0.9F + self.world.random.nextFloat() * 0.2F;
                 self.world.playSound(self, "extended_sounds:exiting_water", 0.4F, pitch);
             }
             if (isLocalPlayer) {

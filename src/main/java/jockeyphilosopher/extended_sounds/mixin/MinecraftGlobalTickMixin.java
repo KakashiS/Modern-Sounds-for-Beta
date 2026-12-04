@@ -2,6 +2,7 @@ package jockeyphilosopher.extended_sounds.mixin;
 
 import jockeyphilosopher.extended_sounds.ChestSoundTracker;
 import jockeyphilosopher.extended_sounds.ExtendedSoundsLoop;
+import jockeyphilosopher.extended_sounds.FurnaceSoundLimiter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.option.GameOptions;
@@ -46,5 +47,6 @@ public abstract class MinecraftGlobalTickMixin {
     private void extended_sounds$onWorldChange(World world, String message, PlayerEntity player, CallbackInfo ci) {
         ExtendedSoundsLoop.resetAll();
         ChestSoundTracker.reset();
+        FurnaceSoundLimiter.reset();
     }
 }

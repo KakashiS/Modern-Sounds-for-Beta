@@ -26,6 +26,9 @@ public abstract class DyeItemSoundMixin {
         if (stack.getDamage() != 15) return;
 
         int blockId = world.getBlockId(x, y, z);
+        if (blockId == Block.WHEAT.id && world.getBlockMeta(x, y, z) >= 7) {
+            return;
+        }
         if (blockId != Block.SAPLING.id
                 && blockId != Block.WHEAT.id
                 && blockId != Block.GRASS_BLOCK.id) {

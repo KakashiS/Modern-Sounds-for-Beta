@@ -15,6 +15,9 @@ public abstract class PaintingEntitySoundMixin {
     @Unique
     private boolean extended_sounds$wasDead = false;
 
+    @Unique
+    private boolean extended_sounds$breakPlayed = false;
+
     @Inject(method = {"tick", "move", "addVelocity"}, at = @At("HEAD"))
     private void extended_sounds$rememberDead(CallbackInfo ci) {
         extended_sounds$wasDead = ((PaintingEntity) (Object) this).dead;
@@ -45,6 +48,8 @@ public abstract class PaintingEntitySoundMixin {
 
     @Unique
     private void extended_sounds$playBreak(PaintingEntity self) {
+        if (extended_sounds$breakPlayed) return;
+        extended_sounds$breakPlayed = true;
         if (!Config.config.items.enablePaintingSounds) return;
         self.world.playSound(self, "extended_sounds:painting_break", 0.7F, 1.0F);
     }

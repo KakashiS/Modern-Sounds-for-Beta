@@ -1,5 +1,6 @@
 package jockeyphilosopher.extended_sounds.mixin;
 
+import jockeyphilosopher.extended_sounds.Config;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -10,13 +11,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.Random;
-
 @Mixin(PlayerEntity.class)
 public abstract class PlayerEntityLadderSoundMixin {
-
-    @Unique
-    private final Random extended_sounds$random = new Random();
 
     @Unique
     private int extended_sounds$ladderTimer = 7;
@@ -26,28 +22,24 @@ public abstract class PlayerEntityLadderSoundMixin {
 
     @Inject(method = "tickMovement", at = @At("TAIL"))
     private void extended_sounds$ladderSound(CallbackInfo ci) {
-        if (!jockeyphilosopher.extended_sounds.Config.config.movement.enableLadderSound) {
+        if (!Config.config.movement.enableLadderSound) {
             extended_sounds$ladderTimer = 0;
             return;
         }
 
         Entity self = (Entity) (Object) this;
+        if (self.world == null) return;
 
-        double dy;
-        if (Double.isNaN(extended_sounds$lastY)) {
-            dy = 0;
-        } else {
-            dy = self.y - extended_sounds$lastY;
-        }
+        double dy = Double.isNaN(extended_sounds$lastY) ? 0.0D : (self.y - extended_sounds$lastY);
         extended_sounds$lastY = self.y;
 
-        boolean climbing = isOnLadder(self) && Math.abs(dy) > 0.015;
+        boolean climbing = isOnLadder(self) && Math.abs(dy) > 0.015D;
 
         if (climbing) {
             extended_sounds$ladderTimer--;
             if (extended_sounds$ladderTimer <= 0) {
-                extended_sounds$ladderTimer = 8;
-                float pitch = 0.95F + extended_sounds$random.nextFloat() * 0.1F;
+                extended_sounds$ladderTimer = 9;
+                float pitch = 0.95F + self.world.random.nextFloat() * 0.1F;
                 self.world.playSound(self, "extended_sounds:ladder_hit", 0.189F, pitch);
             }
         } else {
@@ -60,7 +52,6 @@ public abstract class PlayerEntityLadderSoundMixin {
         int x = MathHelper.floor(entity.x);
         int y = MathHelper.floor(entity.boundingBox.minY);
         int z = MathHelper.floor(entity.z);
-        int blockId = entity.world.getBlockId(x, y, z);
-        return blockId == Block.LADDER.id;
+        return entity.world.getBlockId(x, y, z) == Block.LADDER.id;
     }
 }

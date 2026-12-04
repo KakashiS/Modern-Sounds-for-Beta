@@ -15,22 +15,36 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class PaintingItemSoundMixin {
 
     @Unique
-    private int extended_sounds$countBefore = 0;
+    private final int[] extended_sounds$countStack = new int[8];
+
+    @Unique
+    private int extended_sounds$stackDepth = 0;
 
     @Inject(method = "useOnBlock", at = @At("HEAD"))
     private void extended_sounds$rememberCount(ItemStack stack, PlayerEntity user, World world,
                                                int x, int y, int z, int side,
                                                CallbackInfoReturnable<Boolean> cir) {
-        extended_sounds$countBefore = stack.count;
+        if (extended_sounds$stackDepth < extended_sounds$countStack.length) {
+            extended_sounds$countStack[extended_sounds$stackDepth] = stack != null ? stack.count : 0;
+        }
+        extended_sounds$stackDepth++;
     }
 
     @Inject(method = "useOnBlock", at = @At("RETURN"))
     private void extended_sounds$placeSound(ItemStack stack, PlayerEntity user, World world,
                                             int x, int y, int z, int side,
                                             CallbackInfoReturnable<Boolean> cir) {
-        if (!Config.config.items.enablePaintingSounds) return;
+        if (extended_sounds$stackDepth <= 0) {
+            extended_sounds$stackDepth = 0;
+            return;
+        }
+        extended_sounds$stackDepth--;
+        if (extended_sounds$stackDepth >= extended_sounds$countStack.length) return;
 
-        if (stack.count < extended_sounds$countBefore) {
+        int countBefore = extended_sounds$countStack[extended_sounds$stackDepth];
+        if (!Config.config.items.enablePaintingSounds || stack == null) return;
+
+        if (stack.count < countBefore) {
             world.playSound(
                     (double) x + 0.5D,
                     (double) y + 0.5D,
