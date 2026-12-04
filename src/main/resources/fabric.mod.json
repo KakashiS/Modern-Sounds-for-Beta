@@ -16,17 +16,13 @@
   "license": "Code is licensed under the MIT License. Audio assets are property of Mojang Studios.",
   "icon": "assets/extended_sounds/icon.png",
 
-  "environment": "*",
+  "environment": "client",
   "entrypoints": {
     "stationapi:event_bus": [
       "jockeyphilosopher.extended_sounds.events.init.InitListener"
     ],
     "gcapi3": [
       "jockeyphilosopher.extended_sounds.Config"
-    ],
-    "stationapi:event_bus_client": [
-    ],
-    "stationapi:event_bus_server": [
     ]
   },
   "mixins": [
@@ -34,6 +30,8 @@
   ],
 
   "depends": {
-    "minecraft": "1.0.0-beta.7.3"
+    "minecraft": "1.0.0-beta.7.3",
+    "stationapi": "*",
+    "gcapi3": "*"
   }
 }

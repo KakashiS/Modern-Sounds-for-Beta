@@ -1,5 +1,6 @@
 {
-  "required": false,
+  "required": true,
+  "minVersion": "0.8",
   "package": "jockeyphilosopher.extended_sounds.mixin",
   "compatibilityLevel": "JAVA_17",
   "client": [
@@ -7,20 +8,26 @@
     "PlayerEntityFallSoundMixin",
     "MinecartEntitySoundMixin",
     "BoatEntitySoundMixin",
-    "FurnaceBlockEntitySoundMixin",
+    "FurnaceBlockSoundMixin",
     "ExtendedSoundsLoaderMixin",
     "SquidEntitySoundMixin",
     "PlayerEntityLadderSoundMixin",
     "MinecraftGlobalTickMixin",
-    "SoundManagerAccessor" ,
+    "SoundManagerAccessor",
     "BucketItemSoundMixin",
     "CowEntitySoundMixin",
     "FlintAndSteelItemSoundMixin",
     "PaintingItemSoundMixin",
     "PaintingEntitySoundMixin",
-    "PlayerEntityArmorSoundMixin"
+    "PlayerEntityArmorSoundMixin",
+    "FishingRodItemSoundMixin",
+    "DyeItemSoundMixin",
+    "LiquidBlockSoundMixin",
+    "FoodItemSoundMixin",
+    "SheepEntityShearSoundMixin",
+    "ChestBlockSoundMixin"
   ],
   "injectors": {
-    "defaultRequire": 0
+    "defaultRequire": 1
   }
 }
